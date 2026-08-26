@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>BizTutor AI | 경영학 학습 & AI 튜터</title>
+	<script src="https://cdn.tailwindcss.com"></script>
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+	<script>
+		tailwind.config = { theme: { extend: { fontFamily: { sans: ['DM Sans', 'Noto Sans KR', 'sans-serif'] }, colors: { ink: '#172033', navy: '#202b59', mist: '#f4f6fb', accent: '#5266d9' } } } };
+	</script>
+	<style>
+		:root { --ink: #172033; --navy: #202b59; --muted: #788197; --line: #e3e7f0; --soft: #f4f6fb; --accent: #5266d9; }
+		* { box-sizing: border-box; }
+		body { margin: 0; color: var(--ink); background: #f7f8fc; font-family: 'DM Sans', 'Noto Sans KR', sans-serif; }
+		button, input, textarea { font: inherit; }
+		button { cursor: pointer; }
+		.app-shell { min-height: 100vh; background: radial-gradient(circle at 75% 0%, #eef1ff 0, transparent 29rem), #f7f8fc; }
+		.topbar { height: 72px; border-bottom: 1px solid rgba(224, 228, 238, .9); background: rgba(255,255,255,.88); backdrop-filter: blur(16px); }
+		.brand-mark { width: 35px; height: 35px; display: grid; place-items: center; border-radius: 10px; color: white; background: var(--navy); box-shadow: 0 7px 14px rgba(32,43,89,.18); }
+		.status-pill { display: inline-flex; align-items: center; gap: 7px; border-radius: 999px; padding: 7px 11px; background: #f1f3f8; color: #8a91a2; font-size: 12px; font-weight: 700; }
+		.status-pill.connected { background: #e9f8f1; color: #23815e; }
+		.status-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+		.workspace { max-width: 1440px; margin: 0 auto; padding: 34px 32px 46px; }
+		.eyebrow { color: var(--accent); text-transform: uppercase; letter-spacing: .12em; font-size: 11px; font-weight: 800; }
+		.panel { background: rgba(255,255,255,.92); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 12px 40px rgba(32,43,89,.055); }
+		.section-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+		.category-tab { border: 1px solid transparent; color: #7b8498; transition: .2s ease; }
+		.category-tab:hover { color: var(--navy); background: #f5f6fc; }
+		.category-tab.active { color: var(--navy); border-color: #dce1f5; background: #eef0ff; box-shadow: 0 4px 10px rgba(82,102,217,.08); }
+		.concept-hero { background: linear-gradient(135deg, #222d60 0%, #3d4b91 100%); color: white; position: relative; overflow: hidden; }
+		.concept-hero:after { content: ''; position: absolute; width: 190px; height: 190px; right: -55px; top: -74px; border: 1px solid rgba(255,255,255,.15); border-radius: 50%; box-shadow: 0 0 0 28px rgba(255,255,255,.035), 0 0 0 57px rgba(255,255,255,.025); }
+		.concept-hero > * { position: relative; z-index: 1; }
+		.mini-label { font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #9da9e8; }
+		.soft-label { color: #8a92a5; font-size: 12px; font-weight: 700; }
+		.chat-window { height: 480px; overflow-y: auto; background: #fbfcff; }
+		.chat-window::-webkit-scrollbar { width: 6px; }
+		.chat-window::-webkit-scrollbar-thumb { background: #dce1ed; border-radius: 10px; }
+		.message { max-width: 86%; border-radius: 15px; padding: 13px 15px; line-height: 1.65; font-size: 14px; }
+		.message.ai { border: 1px solid #e4e8f2; background: white; border-top-left-radius: 4px; }
+		.message.user { margin-left: auto; color: white; background: var(--accent); border-top-right-radius: 4px; }
+		.message strong { font-weight: 800; color: var(--navy); }
+		.message.user strong { color: white; }
+		.message ul { margin: 7px 0 0 17px; list-style: disc; }
+		.message p { margin: 0 0 6px; }
+		.message p:last-child { margin-bottom: 0; }
+		.composer { border: 1px solid #dfe4ef; background: white; transition: .2s; }
+		.composer:focus-within { border-color: #98a5ea; box-shadow: 0 0 0 4px rgba(82,102,217,.09); }
+		.composer textarea { min-height: 46px; max-height: 110px; resize: none; outline: none; }
+		.send-button { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 10px; background: var(--navy); color: white; transition: .2s; }
+		.send-button:hover { background: #34437f; transform: translateY(-1px); }
+		.send-button:disabled { opacity: .45; cursor: wait; transform: none; }
+		.suggestion { border: 1px solid #e2e6ef; color: #69738a; background: white; transition: .2s; }
+		.suggestion:hover { border-color: #b8c0ef; color: var(--accent); background: #f7f8ff; }
+		.quiz-option { border: 1px solid #e3e7f0; background: white; transition: .2s; text-align: left; }
+		.quiz-option:hover { border-color: #9ca8e9; background: #f7f8ff; }
+		.quiz-option.correct { border-color: #55b58d; background: #edfbf4; color: #16704e; }
+		.quiz-option.wrong { border-color: #df8e9d; background: #fff2f4; color: #a94458; }
+		.modal-backdrop { background: rgba(18, 27, 56, .48); backdrop-filter: blur(4px); }
+		.hidden { display: none !important; }
+		@media (max-width: 900px) { .workspace { padding: 26px 18px 36px; } .topbar { height: auto; min-height: 72px; } .chat-window { height: 410px; } }
+		@media (max-width: 560px) { .workspace { padding: 22px 14px 30px; } .brand-copy small { display: none; } .message { max-width: 94%; } .section-heading { align-items: flex-start; flex-direction: column; } }
+	</style>
+</head>
+<body>
+	<div class="app-shell">
+		<header class="topbar">
+			<div class="mx-auto flex h-full max-w-[1440px] items-center justify-between gap-4 px-5 sm:px-8">
+				<div class="flex items-center gap-3">
+					<div class="brand-mark"><i class="fa-solid fa-compass-drafting"></i></div>
+					<div class="brand-copy"><div class="text-lg font-extrabold tracking-tight text-[#202b59]">BizTutor AI</div><small class="text-xs text-slate-400">경영학 학습 & AI 튜터</small></div>
+				</div>
+				<div class="flex items-center gap-2 sm:gap-4">
+					<span id="keyStatus" class="status-pill"><span class="status-dot"></span><span>Key 필요</span></span>
+					<button id="openKeyButton" class="rounded-lg border border-[#dfe3ed] bg-white px-3 py-2 text-xs font-bold text-[#35416e] shadow-sm transition hover:border-[#aeb8e7] sm:px-4"><i class="fa-solid fa-key mr-1.5"></i>API Key 설정</button>
+				</div>
+			</div>
+		</header>
+		<main class="workspace">
+			<div class="mb-8"><p class="eyebrow mb-2">Business fundamentals, made clear</p><h1 class="text-3xl font-extrabold tracking-tight text-[#202b59] sm:text-4xl">오늘의 경영학을 <span class="text-[#5266d9]">더 선명하게</span></h1><p class="mt-3 text-sm text-slate-500">핵심 개념을 익히고, AI 튜터와 사례를 통해 내 것으로 만들어 보세요.</p></div>
+			<div class="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.02fr)_minmax(460px,.98fr)]">
+				<section>
+					<div class="section-heading"><div><p class="eyebrow mb-1">Explore</p><h2 class="text-xl font-extrabold text-[#202b59]">개념 라이브러리</h2></div><span id="conceptCount" class="soft-label">4개 개념</span></div>
+					<div id="categoryTabs" class="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4"></div>
+					<article class="panel concept-hero mb-4 p-6 sm:p-7"><div class="mini-label mb-4" id="conceptCategory">MARKETING</div><h3 id="conceptTitle" class="text-3xl font-extrabold tracking-tight">STP 전략</h3><p id="conceptSubtitle" class="mt-2 max-w-xl text-sm leading-6 text-indigo-100">고객을 세분화하고, 가장 매력적인 시장을 선택해 차별화된 위치를 만드는 전략</p><div class="mt-7 flex flex-wrap items-center gap-3"><span id="conceptTag" class="rounded-md bg-white/15 px-2.5 py-1 text-xs font-bold text-indigo-50">핵심 프레임워크</span><button id="askConceptButton" class="rounded-lg bg-white px-3.5 py-2 text-xs font-extrabold text-[#29356e] shadow-sm transition hover:bg-indigo-50"><i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i>AI 튜터에게 물어보기</button></div></article>
+					<div class="panel mb-4 p-6"><div class="mb-5 flex items-center justify-between"><h3 class="font-extrabold text-[#202b59]">핵심 요약</h3><i class="fa-solid fa-book-open text-[#9ba5c3]"></i></div><p id="conceptSummary" class="text-sm leading-7 text-slate-600"></p><div class="mt-5 grid gap-3 sm:grid-cols-2"><div class="rounded-xl bg-[#f5f7fc] p-4"><p class="soft-label mb-2">쉬운 예시</p><p id="conceptExample" class="text-sm leading-6 text-slate-600"></p></div><div class="rounded-xl bg-[#f5f7fc] p-4"><p class="soft-label mb-2">기억할 키워드</p><p id="conceptKeywords" class="text-sm font-bold leading-6 text-[#5266d9]"></p></div></div></div>
+					<div class="panel p-6"><div class="mb-5 flex items-center justify-between"><div><p class="eyebrow mb-1">Quick check</p><h3 class="font-extrabold text-[#202b59]">확인 퀴즈</h3></div><span id="quizProgress" class="rounded-full bg-[#eef0ff] px-3 py-1 text-xs font-bold text-[#5266d9]">1 / 1</span></div><p id="quizQuestion" class="mb-4 text-sm font-bold leading-6 text-slate-700"></p><div id="quizOptions" class="grid gap-2"></div><p id="quizFeedback" class="mt-4 hidden text-xs font-bold"></p></div>
+				</section>
+				<section>
+					<div class="section-heading"><div><p class="eyebrow mb-1">Your study partner</p><h2 class="text-xl font-extrabold text-[#202b59]">AI 경영학 튜터</h2></div><span class="flex items-center gap-1.5 text-xs font-bold text-[#23815e]"><span class="h-2 w-2 rounded-full bg-[#49b486]"></span>온라인</span></div>
+					<div class="panel overflow-hidden"><div class="flex items-center gap-3 border-b border-[#e7eaf2] px-5 py-4"><div class="grid h-10 w-10 place-items-center rounded-xl bg-[#eef0ff] text-[#5266d9]"><i class="fa-solid fa-graduation-cap"></i></div><div><p class="text-sm font-extrabold text-[#202b59]">Prof. Biz</p><p class="text-xs text-slate-400">생각을 확장하는 경영학 튜터</p></div><span class="ml-auto rounded-md bg-[#f5f6fa] px-2 py-1 text-[10px] font-bold text-slate-400">GEMINI 3.5</span></div><div id="chatWindow" class="chat-window space-y-4 p-5"><div class="flex items-start gap-2.5"><div class="mt-1 grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-[#eef0ff] text-[11px] text-[#5266d9]"><i class="fa-solid fa-sparkles"></i></div><div class="message ai"><p>안녕하세요! 저는 여러분의 <strong>경영학 튜터 Prof. Biz</strong>입니다.</p><p>개념을 선택하거나 궁금한 내용을 질문해 주세요. 실제 기업 사례와 함께 답을 찾아가겠습니다.</p></div></div></div><div class="border-t border-[#e7eaf2] bg-[#fafbfe] p-4"><div id="suggestions" class="mb-3 flex gap-2 overflow-x-auto pb-1"></div><form id="chatForm" class="composer flex items-end gap-2 rounded-xl p-2"><textarea id="chatInput" rows="1" aria-label="튜터에게 질문하기" placeholder="경영학 개념이나 사례를 질문해 보세요..."></textarea><button id="sendButton" class="send-button shrink-0" type="submit" aria-label="질문 전송"><i class="fa-solid fa-arrow-up"></i></button></form><p id="apiHint" class="mt-2 text-center text-[11px] text-slate-400"><i class="fa-solid fa-lock mr-1"></i>AI 답변을 받으려면 상단에서 Gemini API Key를 먼저 설정해 주세요.</p></div></div>
+				</section>
+			</div>
+		</main>
+	</div>
+	<div id="keyModal" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center p-4"><div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl"><div class="mb-5 flex items-start justify-between"><div><p class="eyebrow mb-1">Connection</p><h2 class="text-xl font-extrabold text-[#202b59]">Gemini API Key 설정</h2></div><button id="closeKeyButton" class="grid h-8 w-8 place-items-center rounded-lg text-slate-400 hover:bg-slate-100"><i class="fa-solid fa-xmark"></i></button></div><p class="mb-4 text-sm leading-6 text-slate-500">Google AI Studio에서 발급받은 키는 이 브라우저의 세션에만 저장됩니다. 서버로 전송하거나 별도로 보관하지 않습니다.</p><label class="mb-2 block text-xs font-extrabold text-[#35416e]" for="apiKeyInput">Gemini API Key</label><div class="relative"><input id="apiKeyInput" type="password" placeholder="AIza..." class="w-full rounded-lg border border-[#dfe3ed] px-3 py-2.5 pr-10 text-sm outline-none transition focus:border-[#8390df] focus:ring-4 focus:ring-[#5266d9]/10"><button id="toggleKeyButton" type="button" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400"><i class="fa-solid fa-eye"></i></button></div><p id="keyError" class="mt-2 hidden text-xs font-bold text-rose-500">API Key를 입력해 주세요.</p><div class="mt-6 flex justify-between gap-2"><button id="deleteKeyButton" type="button" class="rounded-lg px-3 py-2 text-xs font-bold text-rose-500 hover:bg-rose-50">키 삭제</button><button id="saveKeyButton" type="button" class="rounded-lg bg-[#202b59] px-4 py-2.5 text-xs font-extrabold text-white shadow-sm hover:bg-[#34437f]">저장하고 연결하기</button></div></div></div>
+	<script>
+		const concepts = {
+			marketing: { label: 'MARKETING', name: 'STP 전략', subtitle: '고객을 세분화하고, 가장 매력적인 시장을 선택해 차별화된 위치를 만드는 전략', tag: '핵심 프레임워크', summary: 'STP는 Segmentation(시장 세분화), Targeting(표적 시장 선정), Positioning(포지셔닝)의 앞글자를 딴 프레임워크입니다. 모든 고객에게 같은 메시지를 보내는 대신, 의미 있는 기준으로 시장을 나누고 가장 잘 خدمت할 고객을 정한 뒤 경쟁사와 구별되는 가치를 전달합니다.', example: '넷플릭스가 시청 이력으로 취향을 나누고, 각 그룹에 맞는 콘텐츠와 추천 화면을 제공하는 방식입니다.', keywords: 'Segmentation · Targeting · Positioning', quiz: 'STP 전략에서 먼저 수행하는 단계는 무엇일까요?', options: ['포지셔닝', '시장 세분화', '가격 결정', '광고 집행'], answer: 1 },
+			finance: { label: 'FINANCE & ACCOUNTING', name: '순현재가치 (NPV)', subtitle: '미래 현금흐름을 현재 가치로 환산해 투자의 경제성을 판단하는 방법', tag: '투자 의사결정', summary: 'NPV는 투자로 발생할 미래 현금 유입을 할인율로 현재 가치화한 뒤 초기 투자액을 뺀 값입니다. NPV가 0보다 크면 투자 수익이 요구수익률을 넘어선다는 의미이므로 일반적으로 투자안을 채택합니다.', example: '기업이 새 공장에 투자할 때 앞으로 벌어들일 현금의 현재 가치가 건설 비용보다 큰지 비교합니다.', keywords: '현금흐름 · 할인율 · 투자 판단', quiz: '일반적으로 NPV가 양수일 때의 의사결정은?', options: ['투자안을 채택한다', '투자안을 무조건 보류한다', '할인율을 0으로 만든다', '매출을 다시 계산하지 않는다'], answer: 0 },
+			people: { label: 'PEOPLE & ORGANIZATION', name: '동기부여 이론', subtitle: '구성원이 자발적으로 목표를 향해 움직이게 하는 요인을 탐구하는 이론', tag: '조직 행동', summary: '동기부여는 단순히 보상을 주는 것을 넘어, 구성원이 일의 의미를 느끼고 성장과 성취를 경험하도록 설계하는 일입니다. 매슬로우의 욕구 단계, 허즈버그의 2요인 이론 등은 조직의 동기를 분석하는 대표적인 렌즈입니다.', example: '회사가 성과급과 함께 자율적인 프로젝트 선택권, 성장 교육을 제공하는 경우입니다.', keywords: '욕구 · 성취 · 자율성', quiz: '허즈버그 이론에서 동기를 높이는 요인에 가까운 것은?', options: ['급여의 행정 처리', '회사 정책의 부재', '성취감과 인정', '불편한 근무 환경'], answer: 2 },
+			strategy: { label: 'BUSINESS STRATEGY', name: 'SWOT 분석', subtitle: '조직의 내부 역량과 외부 환경을 함께 살펴 전략 방향을 찾는 프레임워크', tag: '전략 진단', summary: 'SWOT은 내부 요인인 Strengths(강점), Weaknesses(약점)와 외부 요인인 Opportunities(기회), Threats(위협)를 구분해 분석합니다. 네 영역을 나열하는 데서 끝내지 않고 서로 연결해 실행 가능한 전략으로 전환하는 것이 핵심입니다.', example: '스타트업이 빠른 개발력은 강점으로, 대기업의 유사 서비스 출시는 위협으로 정의하는 방식입니다.', keywords: '내부 · 외부 · 전략 방향', quiz: 'SWOT에서 외부 환경에 해당하는 두 요소는?', options: ['강점과 약점', '기회와 위협', '강점과 기회', '약점과 위협'], answer: 1 }
+		};
+		const categories = [{ id: 'marketing', icon: 'fa-bullhorn', label: '마케팅' }, { id: 'finance', icon: 'fa-chart-line', label: '재무·회계' }, { id: 'people', icon: 'fa-people-group', label: '인사·조직' }, { id: 'strategy', icon: 'fa-chess', label: '경영전략' }];
+		let selected = 'marketing';
+		const $ = id => document.getElementById(id);
+		function renderTabs() { $('categoryTabs').innerHTML = categories.map(item => `<button class="category-tab ${item.id === selected ? 'active' : ''} rounded-xl px-3 py-3 text-left text-xs font-extrabold" data-category="${item.id}"><i class="fa-solid ${item.icon} mb-2 block text-sm"></i>${item.label}</button>`).join(''); document.querySelectorAll('[data-category]').forEach(button => button.addEventListener('click', () => { selected = button.dataset.category; renderTabs(); renderConcept(); })); }
+		function renderConcept() { const concept = concepts[selected]; $('conceptCategory').textContent = concept.label; $('conceptTitle').textContent = concept.name; $('conceptSubtitle').textContent = concept.subtitle; $('conceptTag').textContent = concept.tag; $('conceptSummary').textContent = concept.summary; $('conceptExample').textContent = concept.example; $('conceptKeywords').textContent = concept.keywords; $('quizQuestion').textContent = concept.quiz; $('quizProgress').textContent = '1 / 1'; $('quizFeedback').className = 'mt-4 hidden text-xs font-bold'; $('quizOptions').innerHTML = concept.options.map((option, index) => `<button class="quiz-option rounded-lg px-3.5 py-3 text-sm" data-answer="${index}"><span class="mr-2 font-bold text-slate-400">${String.fromCharCode(65 + index)}</span>${option}</button>`).join(''); document.querySelectorAll('[data-answer]').forEach(button => button.addEventListener('click', () => checkAnswer(Number(button.dataset.answer)))); }
+		function checkAnswer(answer) { const concept = concepts[selected]; document.querySelectorAll('[data-answer]').forEach(button => { button.disabled = true; if (Number(button.dataset.answer) === concept.answer) button.classList.add('correct'); }); const feedback = $('quizFeedback'); feedback.classList.remove('hidden'); if (answer === concept.answer) { feedback.className = 'mt-4 text-xs font-bold text-emerald-600'; feedback.textContent = '정답입니다. 핵심을 잘 짚었어요!'; } else { feedback.className = 'mt-4 text-xs font-bold text-rose-500'; feedback.textContent = `아쉬워요. 정답은 ${String.fromCharCode(65 + concept.answer)}번입니다.`; document.querySelector(`[data-answer="${answer}"]`).classList.add('wrong'); } }
+		function markdown(text) { return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/^[-*] (.*)$/gm, '<li>$1</li>').replace(/\n\n/g, '</p><p>').replace(/\n/g, '<br>'); }
+		function addMessage(text, type) { const wrap = document.createElement('div'); wrap.className = type === 'user' ? 'message user' : 'flex items-start gap-2.5'; wrap.innerHTML = type === 'user' ? `<div class="message user">${markdown(text)}</div>` : `<div class="mt-1 grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-[#eef0ff] text-[11px] text-[#5266d9]"><i class="fa-solid fa-sparkles"></i></div><div class="message ai"><p>${markdown(text)}</p></div>`; $('chatWindow').appendChild(wrap); $('chatWindow').scrollTop = $('chatWindow').scrollHeight; return wrap; }
+		function setKeyStatus() { const connected = Boolean(sessionStorage.getItem('biztutor_gemini_key')); $('keyStatus').className = `status-pill ${connected ? 'connected' : ''}`; $('keyStatus').innerHTML = `<span class="status-dot"></span><span>${connected ? '연결됨' : 'Key 필요'}</span>`; $('apiHint').innerHTML = connected ? '<i class="fa-solid fa-shield-halved mr-1"></i>API Key는 현재 브라우저 세션에 안전하게 보관됩니다.' : '<i class="fa-solid fa-lock mr-1"></i>AI 답변을 받으려면 상단에서 Gemini API Key를 먼저 설정해 주세요.'; }
+		async function sendQuestion(question) { if (!question.trim()) return; const key = sessionStorage.getItem('biztutor_gemini_key'); if (!key) { $('keyModal').classList.remove('hidden'); $('keyModal').classList.add('flex'); $('keyError').classList.remove('hidden'); return; } addMessage(question, 'user'); $('chatInput').value = ''; $('sendButton').disabled = true; const loading = addMessage('생각을 정리하고 있어요...', 'ai'); try { const response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=' + encodeURIComponent(key), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ system_instruction: { parts: [{ text: '당신은 친절하고 전문적인 경영학 교수이자 AI 튜터입니다. 경영학과 대학생이 개념을 제대로 이해할 수 있도록 쉽게 설명하고 실제 기업 사례를 들어 설명하세요. 답을 그냥 알려주기보다는 생각할 거리를 던져주세요.' }] }, contents: [{ role: 'user', parts: [{ text: question }] }] }) }); const data = await response.json(); if (!response.ok) throw new Error(data.error?.message || 'API 요청에 실패했습니다.'); loading.querySelector('.message').innerHTML = `<p>${markdown(data.candidates?.[0]?.content?.parts?.[0]?.text || '응답을 받지 못했습니다.')}</p>`; } catch (error) { loading.querySelector('.message').innerHTML = `<p><strong>연결에 문제가 있어요.</strong><br>${error.message}</p>`; } finally { $('sendButton').disabled = false; } }
+		renderTabs(); renderConcept(); setKeyStatus();
+		$('suggestions').innerHTML = ['이 개념의 실제 기업 적용 사례 알려줘', '시험에 잘 나오는 포인트 짚어줘', '비슷한 개념과 비교해줘'].map(text => `<button class="suggestion shrink-0 rounded-lg px-3 py-2 text-[11px] font-bold">${text}</button>`).join(''); document.querySelectorAll('.suggestion').forEach(button => button.addEventListener('click', () => { $('chatInput').value = button.textContent; $('chatInput').focus(); }));
+		$('askConceptButton').addEventListener('click', () => { $('chatInput').value = `${concepts[selected].name}을 실제 기업 사례와 함께 쉽게 설명해 주세요.`; $('chatInput').focus(); }); $('chatForm').addEventListener('submit', event => { event.preventDefault(); sendQuestion($('chatInput').value); }); $('chatInput').addEventListener('keydown', event => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); sendQuestion(event.target.value); } });
+		function closeModal() { $('keyModal').classList.add('hidden'); $('keyModal').classList.remove('flex'); $('keyError').classList.add('hidden'); }
+		$('openKeyButton').addEventListener('click', () => { $('apiKeyInput').value = sessionStorage.getItem('biztutor_gemini_key') || ''; $('keyModal').classList.remove('hidden'); $('keyModal').classList.add('flex'); }); $('closeKeyButton').addEventListener('click', closeModal); $('keyModal').addEventListener('click', event => { if (event.target === $('keyModal')) closeModal(); }); $('toggleKeyButton').addEventListener('click', () => { const input = $('apiKeyInput'); input.type = input.type === 'password' ? 'text' : 'password'; }); $('saveKeyButton').addEventListener('click', () => { const value = $('apiKeyInput').value.trim(); if (!value) { $('keyError').classList.remove('hidden'); return; } sessionStorage.setItem('biztutor_gemini_key', value); setKeyStatus(); closeModal(); }); $('deleteKeyButton').addEventListener('click', () => { sessionStorage.removeItem('biztutor_gemini_key'); $('apiKeyInput').value = ''; setKeyStatus(); closeModal(); });
+	</script>
+</body>
+</html>
